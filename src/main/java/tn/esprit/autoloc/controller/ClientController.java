@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.dto.ClientDto;
 import tn.esprit.autoloc.dto.ClientCreateDto;
+import tn.esprit.autoloc.domain.Client;
 import jakarta.validation.Valid;
 import tn.esprit.autoloc.service.ClientService;
 

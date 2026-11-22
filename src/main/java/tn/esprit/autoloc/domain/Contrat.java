@@ -22,7 +22,9 @@ public class Contrat {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private LocalDate dateCreation;
+    private LocalDate dateSignature;
+    private LocalDate dateDebut;
+    private LocalDate dateFin;
     private Double montantTotal;
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
