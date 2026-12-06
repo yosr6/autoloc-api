@@ -2,6 +2,7 @@ package tn.esprit.autoloc.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -12,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.dto.AgenceChiffreAffairesDTO;
 import tn.esprit.autoloc.service.AgenceService;
 
 import java.util.List;
@@ -144,5 +146,22 @@ public class AgenceController {
         @RequestParam Double montant
     ) {
         return ResponseEntity.ok(agenceService.findByContratMontantTotalGreaterThan(montant));
+    }
+
+    // ─────────────────────────────────────────
+    // GET CHIFFRE D'AFFAIRES PAR AGENCE (JPQL)
+    // ─────────────────────────────────────────
+    @GetMapping("/chiffre-affaires")
+    @Operation(
+        summary = "Calculer le chiffre d'affaires par agence",
+        description = "Retourne la somme des montants des contrats regroupée par agence."
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Chiffre d'affaires calculé avec succès",
+            content = @Content(mediaType = "application/json",
+                array = @ArraySchema(schema = @Schema(implementation = AgenceChiffreAffairesDTO.class))))
+    })
+    public ResponseEntity<List<AgenceChiffreAffairesDTO>> getChiffreAffairesParAgence() {
+        return ResponseEntity.ok(agenceService.findChiffreAffairesParAgence());
     }
 }

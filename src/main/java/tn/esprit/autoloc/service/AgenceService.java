@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.dto.AgenceChiffreAffairesDTO;
 import tn.esprit.autoloc.repository.AgenceRepository;
 
 import java.util.List;
@@ -48,5 +49,10 @@ public class AgenceService {
     @Transactional(readOnly = true)
     public List<Agence> findByContratMontantTotalGreaterThan(Double montant) {
         return agenceRepository.findDistinctByVehiculesReservationsContratMontantTotalGreaterThan(montant);
+    }
+
+    @Transactional(readOnly = true)
+    public List<AgenceChiffreAffairesDTO> findChiffreAffairesParAgence() {
+        return agenceRepository.findChiffreAffairesParAgence();
     }
 }

@@ -2,6 +2,7 @@ package tn.esprit.autoloc.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -13,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.dto.ClientDto;
 import tn.esprit.autoloc.dto.ClientCreateDto;
+import tn.esprit.autoloc.dto.ClientTopReservationsDTO;
 import tn.esprit.autoloc.domain.Client;
 import jakarta.validation.Valid;
 import tn.esprit.autoloc.service.ClientService;
@@ -131,5 +133,22 @@ public class ClientController {
         return clientService.deleteById(id)
             ? ResponseEntity.noContent().<Void>build()
             : ResponseEntity.notFound().build();
+    }
+
+    // ─────────────────────────────────────────
+    // GET TOP 5 CLIENTS PAR NOMBRE DE RÉSERVATIONS (JPQL)
+    // ─────────────────────────────────────────
+    @GetMapping("/top5-reservations")
+    @Operation(
+        summary = "Lister le top 5 des clients par nombre de réservations",
+        description = "Retourne les 5 clients ayant le plus grand nombre de réservations, triés par nombre de réservations décroissant."
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Top 5 des clients récupéré avec succès",
+            content = @Content(mediaType = "application/json",
+                array = @ArraySchema(schema = @Schema(implementation = ClientTopReservationsDTO.class))))
+    })
+    public ResponseEntity<List<ClientTopReservationsDTO>> getTop5ClientsByReservations() {
+        return ResponseEntity.ok(clientService.findTop5ClientsByReservations());
     }
 }

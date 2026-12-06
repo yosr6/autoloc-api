@@ -1,9 +1,11 @@
 package tn.esprit.autoloc.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Client;
+import tn.esprit.autoloc.dto.ClientTopReservationsDTO;
 import tn.esprit.autoloc.repository.ClientRepository;
 
 import java.util.List;
@@ -45,5 +47,10 @@ public class ClientService {
             return true;
         }
         return false;
+    }
+
+    @Transactional(readOnly = true)
+    public List<ClientTopReservationsDTO> findTop5ClientsByReservations() {
+        return clientRepository.findTopClientsByReservations(PageRequest.of(0, 5));
     }
 }

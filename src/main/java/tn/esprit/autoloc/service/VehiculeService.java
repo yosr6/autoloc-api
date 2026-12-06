@@ -3,9 +3,13 @@ package tn.esprit.autoloc.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.dto.VehiculeDTO;
+import tn.esprit.autoloc.mapper.VehiculeMapper;
 import tn.esprit.autoloc.repository.VehiculeRepository;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,6 +19,7 @@ import java.util.Optional;
 public class VehiculeService {
 
     private final VehiculeRepository vehiculeRepository;
+    private final VehiculeMapper vehiculeMapper;
 
     public List<Vehicule> findAll() {
         return vehiculeRepository.findAll();
@@ -47,5 +52,18 @@ public class VehiculeService {
             return true;
         }
         return false;
+    }
+
+    @Transactional(readOnly = true)
+    public List<VehiculeDTO> findVehiculesDisponibles(
+            String ville,
+            CategorieVehicule categorie,
+            LocalDate dateDebut,
+            LocalDate dateFin
+    ) {
+        return vehiculeRepository.findVehiculesDisponibles(ville, categorie, dateDebut, dateFin)
+                .stream()
+                .map(vehiculeMapper::toDto)
+                .toList();
     }
 }

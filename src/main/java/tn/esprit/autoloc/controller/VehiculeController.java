@@ -2,18 +2,23 @@ package tn.esprit.autoloc.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.dto.VehiculeDTO;
 import tn.esprit.autoloc.service.VehiculeService;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -125,5 +130,36 @@ public class VehiculeController {
         return vehiculeService.deleteById(id)
             ? ResponseEntity.noContent().<Void>build()
             : ResponseEntity.notFound().build();
+    }
+
+    // ─────────────────────────────────────────
+    // GET DISPONIBLES (JPQL)
+    // ─────────────────────────────────────────
+    @GetMapping("/disponibles")
+    @Operation(
+        summary = "Lister les véhicules disponibles par ville, catégorie et période",
+        description = "Retourne les véhicules disponibles pour une ville (adresse de l'agence), une catégorie et une période données, en excluant ceux ayant une réservation chevauchante."
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Liste des véhicules disponibles récupérée avec succès",
+            content = @Content(mediaType = "application/json",
+                array = @ArraySchema(schema = @Schema(implementation = VehiculeDTO.class))))
+    })
+    public ResponseEntity<List<VehiculeDTO>> getVehiculesDisponibles(
+        @Parameter(description = "Ville ou adresse de l'agence", required = true, example = "Centre Ville")
+        @RequestParam String ville,
+
+        @Parameter(description = "Catégorie du véhicule", required = true, example = "CITADINE")
+        @RequestParam CategorieVehicule categorie,
+
+        @Parameter(description = "Date de début de la période (YYYY-MM-DD)", required = true, example = "2026-07-01")
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+
+        @Parameter(description = "Date de fin de la période (YYYY-MM-DD)", required = true, example = "2026-07-10")
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin
+    ) {
+        return ResponseEntity.ok(
+            vehiculeService.findVehiculesDisponibles(ville, categorie, dateDebut, dateFin)
+        );
     }
 }

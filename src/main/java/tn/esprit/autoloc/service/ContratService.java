@@ -7,6 +7,8 @@ import tn.esprit.autoloc.dto.ContratDTO;
 import tn.esprit.autoloc.mapper.ContratMapper;
 import tn.esprit.autoloc.repository.ContratRepository;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -19,6 +21,15 @@ public class ContratService {
 
     public List<ContratDTO> findByClientNomAndPrenom(String nom, String prenom) {
         return contratRepository.findByReservationClientNomAndReservationClientPrenom(nom, prenom)
+                .stream()
+                .map(contratMapper::toDto)
+                .toList();
+    }
+
+    public List<ContratDTO> findContratsArrivantAEcheanceSousNHours(long heures) {
+        LocalDate today = LocalDate.now();
+        LocalDate limit = LocalDateTime.now().plusHours(heures).toLocalDate();
+        return contratRepository.findContratsArrivantAEcheance(today, limit)
                 .stream()
                 .map(contratMapper::toDto)
                 .toList();

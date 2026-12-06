@@ -46,4 +46,21 @@ public class ContratController {
     ) {
         return ResponseEntity.ok(contratService.findByClientNomAndPrenom(nom, prenom));
     }
+
+    @GetMapping("/echeance")
+    @Operation(
+        summary = "Lister les contrats arrivant à échéance sous N heures",
+        description = "Retourne les contrats dont la date de fin est comprise entre aujourd'hui et la date limite calculée dans N heures."
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Liste des contrats à échéance récupérée avec succès",
+            content = @Content(mediaType = "application/json",
+                array = @ArraySchema(schema = @Schema(implementation = ContratDTO.class))))
+    })
+    public ResponseEntity<List<ContratDTO>> getContratsArrivantAEcheance(
+            @Parameter(description = "Nombre d'heures avant échéance", required = true, example = "48")
+            @RequestParam long heures
+    ) {
+        return ResponseEntity.ok(contratService.findContratsArrivantAEcheanceSousNHours(heures));
+    }
 }
