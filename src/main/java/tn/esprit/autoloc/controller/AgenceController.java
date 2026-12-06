@@ -126,4 +126,23 @@ public class AgenceController {
             ? ResponseEntity.noContent().<Void>build()
             : ResponseEntity.notFound().build();
     }
+
+    // ─────────────────────────────────────────
+    // GET BY CONTRAT MONTANT TOTAL > montant
+    // ─────────────────────────────────────────
+    @GetMapping("/contrat-montant-superieur")
+    @Operation(
+        summary = "Lister les agences ayant un contrat au montant supérieur",
+        description = "Retourne la liste des agences possédant au moins un contrat dont le montant total est strictement supérieur au montant fourni."
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Liste des agences récupérée avec succès",
+            content = @Content(mediaType = "application/json", schema = @Schema(implementation = Agence.class)))
+    })
+    public ResponseEntity<List<Agence>> getByContratMontantTotalGreaterThan(
+        @Parameter(description = "Montant seuil", required = true, example = "500.0")
+        @RequestParam Double montant
+    ) {
+        return ResponseEntity.ok(agenceService.findByContratMontantTotalGreaterThan(montant));
+    }
 }

@@ -22,4 +22,15 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
             @Param("today") LocalDate today,
             @Param("statut") StatutReservation statut
     );
+
+    /**
+     * Récupère la liste des réservations d'un client donné pour un véhicule donné
+     * dont la date de fin est comprise entre deux dates, ordonnée par date de fin décroissante.
+     */
+    List<Reservation> findByClientIdAndVehiculeIdAndDateFinBetweenOrderByDateFinDesc(
+            Long clientId,
+            Long vehiculeId,
+            LocalDate dateDebut,
+            LocalDate dateFin
+    );
 }

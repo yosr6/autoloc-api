@@ -44,4 +44,9 @@ public class AgenceService {
         }
         return false;
     }
+
+    @Transactional(readOnly = true)
+    public List<Agence> findByContratMontantTotalGreaterThan(Double montant) {
+        return agenceRepository.findDistinctByVehiculesReservationsContratMontantTotalGreaterThan(montant);
+    }
 }

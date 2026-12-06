@@ -22,4 +22,9 @@ public interface ContratRepository extends JpaRepository<Contrat, Long> {
             @Param("today") LocalDate today,
             @Param("limit") LocalDate limit
     );
+
+    /**
+     * Récupère la liste des contrats d'un client par son nom et son prénom.
+     */
+    List<Contrat> findByReservationClientNomAndReservationClientPrenom(String nom, String prenom);
 }
